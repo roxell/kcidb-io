@@ -1093,6 +1093,685 @@ class Version(PreviousVersion):
                     "issue_version",
                 ],
             },
+
+            # A parameter of a benchmark run
+            "performance_parameter": {
+                "type": "object",
+                "properties": {
+                    "name": {
+                        "type": "string",
+                        "description": "Parameter name.",
+                        "minLength": 1,
+                    },
+                    "value": {
+                        "description":
+                            "The value the benchmark ran with. Text and "
+                            "numeric values are strings.",
+                        "type": ["string", "boolean"],
+                    },
+                    "type": {
+                        "type": "string",
+                        "description":
+                            "Parameter type. A parameter without a type is "
+                            "a string.",
+                        "enum": ["string", "boolean", "integer", "decimal"],
+                    },
+                    "description": {
+                        "type": "string",
+                        "description": "What the parameter controls.",
+                        "minLength": 1,
+                    },
+                },
+                "additionalProperties": False,
+                "required": ["name", "value", "description"],
+            },
+
+            # A benchmark metric
+            "performance_metric": {
+                "type": "object",
+                "description": "The metric the statistics are for.",
+                "properties": {
+                    "id": {
+                        "type": "string",
+                        "description":
+                            "Metric name, unique in the benchmark.",
+                        "minLength": 1,
+                    },
+                    "unit": {
+                        "type": "string",
+                        "description":
+                            "Unit or named dimensionless scale of the "
+                            "value.",
+                        "minLength": 1,
+                    },
+                    "improvement_direction": {
+                        "type": "string",
+                        "description": "The direction that is better.",
+                        "enum": [
+                            "higher",
+                            "lower",
+                            "target",
+                            "unknown",
+                            "not_applicable",
+                        ],
+                    },
+                    "quantity": {
+                        "type": "string",
+                        "description":
+                            "Measured quantity, such as elapsed time.",
+                        "minLength": 1,
+                    },
+                    "representation": {
+                        "type": "string",
+                        "enum": [
+                            "direct",
+                            "counter",
+                            "rate",
+                            "summary",
+                            "aggregate",
+                            "index",
+                        ],
+                    },
+                    "numeric_type": {
+                        "type": "string",
+                        "enum": ["integer", "decimal"],
+                    },
+                    "meaning": {
+                        "type": "string",
+                        "minLength": 1,
+                    },
+                    "sample_unit": {
+                        "type": "string",
+                        "description":
+                            "What one measurement value counts, such as "
+                            "requests or iterations.",
+                        "minLength": 1,
+                    },
+                },
+                "additionalProperties": False,
+                "required": ["id", "unit", "improvement_direction"],
+            },
+
+            # A machine a benchmark ran on
+            "performance_machine": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "string",
+                        "description": "The submitter's machine ID.",
+                        "minLength": 1,
+                    },
+                    "sut_id": {
+                        "type": "string",
+                        "description":
+                            "The submitter's ID of the system under test "
+                            "the machine belongs to.",
+                        "minLength": 1,
+                    },
+                    "role": {
+                        "type": "string",
+                        "description":
+                            "dut if the machine runs the kernel build "
+                            "under test, else support.",
+                        "enum": ["dut", "support"],
+                    },
+                    "type": {
+                        "type": "string",
+                        "enum": ["physical", "virtual"],
+                    },
+                    "virtualization": {
+                        "type": "object",
+                        "properties": {
+                            "technology": {
+                                "type": "string",
+                                "minLength": 1,
+                            },
+                            "host_machine_id": {
+                                "type": "string",
+                                "minLength": 1,
+                            },
+                        },
+                        "additionalProperties": False,
+                        "required": ["technology"],
+                    },
+                    "cloud": {
+                        "type": "object",
+                        "properties": {
+                            "is_cloud": {"type": "boolean"},
+                            "provider": {
+                                "type": "string",
+                                "minLength": 1,
+                            },
+                            "instance_type": {
+                                "type": "string",
+                                "minLength": 1,
+                            },
+                        },
+                        "additionalProperties": False,
+                        "required": ["is_cloud"],
+                    },
+                    "hardware_profile": {
+                        "type": "object",
+                        "properties": {
+                            "architecture": {
+                                "type": "string",
+                                "enum": ["aarch64", "x86_64"],
+                            },
+                            "cpu": {
+                                "type": "object",
+                                "properties": {
+                                    "types": {
+                                        "type": "array",
+                                        "items": {
+                                            "type": "object",
+                                            "properties": {
+                                                "model": {
+                                                    "type": "string",
+                                                    "minLength": 1,
+                                                },
+                                                "count": {
+                                                    "type": "integer",
+                                                    "minimum": 1,
+                                                },
+                                            },
+                                            "additionalProperties": False,
+                                            "required": ["model", "count"],
+                                        },
+                                        "minItems": 1,
+                                    },
+                                    "threads": {
+                                        "type": "integer",
+                                        "description":
+                                            "Number of logical CPUs.",
+                                        "minimum": 1,
+                                    },
+                                },
+                                "additionalProperties": False,
+                                "required": ["types", "threads"],
+                            },
+                            "memory": {
+                                "type": "object",
+                                "properties": {
+                                    "total_gib": {
+                                        "type": "integer",
+                                        "minimum": 0,
+                                    },
+                                },
+                                "additionalProperties": False,
+                                "required": ["total_gib"],
+                            },
+                            "numa_count": {
+                                "type": "integer",
+                                "description": "Number of NUMA nodes.",
+                                "minimum": 1,
+                            },
+                        },
+                        "additionalProperties": False,
+                        "required": ["architecture", "cpu", "memory"],
+                    },
+                },
+                "additionalProperties": False,
+                "required": ["id", "role"],
+                "allOf": [
+                    {
+                        "if": {
+                            "properties": {"role": {"const": "dut"}},
+                        },
+                        "then": {
+                            "required": ["type", "cloud", "hardware_profile"],
+                        },
+                    },
+                    {
+                        "if": {
+                            "properties": {"type": {"const": "virtual"}},
+                            "required": ["type"],
+                        },
+                        "then": {"required": ["virtualization"]},
+                    },
+                ],
+            },
+
+            # One repeat behind a performance summary
+            "performance_repeat": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "string",
+                        "description": "The submitter's repeat ID.",
+                        "minLength": 1,
+                    },
+                    "sut_id": {
+                        "type": "string",
+                        "description":
+                            "The submitter's ID of the system under test "
+                            "the repeat ran on.",
+                        "minLength": 1,
+                    },
+                    "status": {
+                        "type": "string",
+                        "enum": ["completed", "failed"],
+                    },
+                    "error": {
+                        "type": "string",
+                        "description": "Why the repeat failed.",
+                        "minLength": 1,
+                    },
+                    "session_id": {
+                        "type": "string",
+                        "minLength": 1,
+                    },
+                    "repeat_index": {
+                        "type": "integer",
+                        "description":
+                            "Repeat ordinal within one benchmark and "
+                            "parameter set, from 0.",
+                        "minimum": 0,
+                    },
+                    "role": {
+                        "type": "string",
+                        "description":
+                            "Benchmark role, such as client or server.",
+                        "minLength": 1,
+                    },
+                    "launcher": {
+                        "type": "object",
+                        "properties": {
+                            "name": {"type": "string", "minLength": 1},
+                            "version": {"type": "string", "minLength": 1},
+                        },
+                        "additionalProperties": False,
+                        "required": ["name", "version"],
+                    },
+                    "image": {
+                        "type": "string",
+                        "description":
+                            "Container image the benchmark ran in, with "
+                            "registry, name and tag.",
+                        "minLength": 1,
+                    },
+                    "image_digest": {
+                        "type": "string",
+                        "description": "Digest of that container image.",
+                        "pattern": "^sha256:[0-9a-f]{64}$",
+                    },
+                    "start_time": {
+                        "type": "string",
+                        "format": "date-time",
+                    },
+                },
+                "additionalProperties": False,
+                "required": ["id", "status"],
+                "if": {
+                    "properties": {"status": {"const": "failed"}},
+                    "required": ["status"],
+                },
+                "then": {"required": ["error"]},
+            },
+
+            "performance_summary": {
+                "title": "performance_summary",
+                "description":
+                    "Summary statistics of one metric of one benchmark, "
+                    "computed by the submitter over the repeats it ran "
+                    "on a build.",
+                "type": "object",
+                "properties": {
+                    "_timestamp": {
+                        "type": "string",
+                        "format": "date-time",
+                        "description":
+                            "The last time the summary was updated in the "
+                            "database.",
+                    },
+                    "id": {
+                        "type": "string",
+                        "description":
+                            "Performance summary ID\n"
+                            "\n"
+                            "Must start with a non-empty string identifying"
+                            " the CI system which submitted the summary, "
+                            "followed by a colon ':' character. The rest of "
+                            "the string is generated by the origin CI "
+                            "system, and must identify the summary uniquely "
+                            "among all summaries, coming from that CI "
+                            "system.\n",
+                        "pattern": f"^{PreviousVersion.origin_id_pattern}$",
+                    },
+                    "origin": {
+                        "type": "string",
+                        "description":
+                            "The name of the CI system which submitted "
+                            "the summary",
+                        "pattern": f"^{PreviousVersion.origin_pattern}$",
+                    },
+                    "build_id": {
+                        "type": "string",
+                        "description":
+                            "ID of the build of the kernel under test.",
+                        "pattern": f"^{PreviousVersion.origin_id_pattern}$",
+                    },
+                    "benchmark": {
+                        "type": "object",
+                        "description": "The benchmark that was run.",
+                        "properties": {
+                            "suite": {
+                                "type": "string",
+                                "description":
+                                    "Name of the benchmark suite, "
+                                    "e.g. \"schbench\".",
+                                "minLength": 1,
+                            },
+                            "version": {
+                                "type": "string",
+                                "description":
+                                    "Version of the benchmark code, e.g. "
+                                    "the upstream commit the container "
+                                    "pins.",
+                                "minLength": 1,
+                            },
+                            "name": {
+                                "type": "string",
+                                "description":
+                                    "Name of the benchmark in the suite.",
+                                "minLength": 1,
+                            },
+                            "parameters": {
+                                "type": "array",
+                                "description":
+                                    "The parameters the benchmark ran "
+                                    "with.",
+                                "items": {
+                                    "$ref": "#/$defs/performance_parameter"
+                                },
+                            },
+                        },
+                        "additionalProperties": False,
+                        "required": [
+                            "suite",
+                            "version",
+                            "name",
+                            "parameters",
+                        ],
+                    },
+                    "metric": {"$ref": "#/$defs/performance_metric"},
+                    "operation": {
+                        "type": "string",
+                        "description":
+                            "Operation measured, such as read, write or a "
+                            "system call.",
+                        "minLength": 1,
+                    },
+                    "concurrency": {
+                        "type": "object",
+                        "description":
+                            "Parallel load. Leave it out when no parallel "
+                            "workers apply.",
+                        "properties": {
+                            "workers": {
+                                "type": "integer",
+                                "description":
+                                    "Number of all parallel workers.",
+                                "minimum": 1,
+                            },
+                        },
+                        "patternProperties": {
+                            "^group_[1-9][0-9]*$": {
+                                "type": "object",
+                                "description":
+                                    "One group of parallel workers of one "
+                                    "kind, numbered from 1.",
+                                "properties": {
+                                    "name": {
+                                        "type": "string",
+                                        "minLength": 1,
+                                    },
+                                    "type": {
+                                        "type": "string",
+                                        "enum": [
+                                            "thread",
+                                            "process",
+                                            "connection",
+                                        ],
+                                    },
+                                    "count": {
+                                        "type": "integer",
+                                        "minimum": 1,
+                                    },
+                                },
+                                "additionalProperties": False,
+                                "required": ["type", "count"],
+                            },
+                        },
+                        "additionalProperties": False,
+                        "required": ["workers"],
+                    },
+                    "sut_class": {
+                        "type": "string",
+                        "description":
+                            "Name of the class of systems under test the "
+                            "results were pooled over, if they were. It "
+                            "does not say the systems are identical.",
+                        "minLength": 1,
+                    },
+                    "sut_id": {
+                        "type": "string",
+                        "description":
+                            "The submitter's ID of the system under test, "
+                            "when the results come from one system.",
+                        "minLength": 1,
+                    },
+                    "machines": {
+                        "type": "array",
+                        "description":
+                            "The machines the benchmark ran on.",
+                        "items": {"$ref": "#/$defs/performance_machine"},
+                        "minItems": 1,
+                    },
+                    "software_profile": {
+                        "type": "object",
+                        "description":
+                            "Software on the machines, other than the "
+                            "kernel build.",
+                        "properties": {
+                            "settings": {
+                                "type": "object",
+                                "properties": {
+                                    "cmdline": {
+                                        "type": "string",
+                                        "description":
+                                            "Kernel command line.",
+                                        "minLength": 1,
+                                    },
+                                    "cmdline_hash": {
+                                        "type": "string",
+                                        "description":
+                                            "The submitter's fingerprint "
+                                            "of the kernel command line.",
+                                        "minLength": 1,
+                                    },
+                                    "sysctl": {
+                                        "type": "array",
+                                        "description":
+                                            "sysctl settings, one "
+                                            "\"name=value\" for each.",
+                                        "items": {
+                                            "type": "string",
+                                            "minLength": 1,
+                                        },
+                                    },
+                                    "boot_script": {
+                                        "type": "string",
+                                        "description":
+                                            "Script run on the machines "
+                                            "after boot.",
+                                        "minLength": 1,
+                                    },
+                                },
+                                "additionalProperties": False,
+                                "required": ["cmdline_hash"],
+                            },
+                            "software": {
+                                "type": "array",
+                                "description":
+                                    "Software components, such as the "
+                                    "operating system and libc.",
+                                "items": {
+                                    "type": "object",
+                                    "properties": {
+                                        "name": {
+                                            "type": "string",
+                                            "minLength": 1,
+                                        },
+                                        "version": {
+                                            "type": "string",
+                                            "minLength": 1,
+                                        },
+                                        "kind": {
+                                            "type": "string",
+                                            "enum": [
+                                                "os",
+                                                "compiler",
+                                                "library",
+                                                "application",
+                                            ],
+                                        },
+                                    },
+                                    "additionalProperties": False,
+                                    "required": ["name"],
+                                },
+                            },
+                        },
+                        "additionalProperties": False,
+                        "required": ["settings"],
+                    },
+                    "mean": {
+                        "type": "number",
+                        "description":
+                            "The mean, of the kind given in mean_kind.",
+                    },
+                    "mean_kind": {
+                        "type": "string",
+                        "description": "Kind of the mean.",
+                        "enum": ["arithmetic", "harmonic", "geometric"],
+                    },
+                    "sample_count": {
+                        "type": "integer",
+                        "description":
+                            "Number of measurement values the statistics "
+                            "are computed from.",
+                        "minimum": 0,
+                    },
+                    "standard_deviation": {
+                        "type": "number",
+                        "description": "Sample standard deviation.",
+                        "minimum": 0,
+                    },
+                    "minimum": {
+                        "type": "number",
+                        "description": "Smallest value.",
+                    },
+                    "maximum": {
+                        "type": "number",
+                        "description": "Largest value.",
+                    },
+                    "confidence_interval": {
+                        "type": "object",
+                        "description":
+                            "Confidence interval of the mean.",
+                        "properties": {
+                            "level": {
+                                "type": "number",
+                                "description":
+                                    "Confidence level, e.g. 0.95.",
+                                "minimum": 0,
+                                "maximum": 1,
+                            },
+                            "lower": {"type": "number"},
+                            "upper": {"type": "number"},
+                        },
+                        "additionalProperties": False,
+                        "required": ["level", "lower", "upper"],
+                    },
+                    "median": {"type": "number"},
+                    "first_quartile": {"type": "number"},
+                    "third_quartile": {"type": "number"},
+                    "cov": {
+                        "type": "number",
+                        "description":
+                            "Coefficient of variation, as a ratio.",
+                    },
+                    "outliers": {
+                        "type": "object",
+                        "properties": {
+                            "count": {"type": "integer", "minimum": 0},
+                            "rule": {"type": "string", "minLength": 1},
+                        },
+                        "additionalProperties": False,
+                        "required": ["count", "rule"],
+                    },
+                    "distribution": {
+                        "type": "string",
+                        "description":
+                            "Shape of the distribution of the values.",
+                        "enum": ["normal", "not_normal"],
+                    },
+                    "launches": {
+                        "type": "integer",
+                        "description":
+                            "Number of benchmark launches behind the "
+                            "values.",
+                        "minimum": 0,
+                    },
+                    "repeats": {
+                        "type": "array",
+                        "description":
+                            "The repeats the statistics are computed from.",
+                        "items": {"$ref": "#/$defs/performance_repeat"},
+                    },
+                    "log_url": {
+                        "type": "string",
+                        "format": "uri",
+                        "description":
+                            "The URL of the plain-text benchmark log.",
+                    },
+                    "output_files": {
+                        "description":
+                            "Benchmark outputs, such as raw results.",
+                        "$ref": "#/$defs/resource_list",
+                    },
+                    "comment": {
+                        "type": "string",
+                        "description":
+                            "A human-readable comment regarding the "
+                            "summary.",
+                        "pattern": "^[^\\0]*$",
+                    },
+                    "misc": {
+                        "type": "object",
+                        "description":
+                            "Miscellaneous extra data about the summary.",
+                    },
+                },
+                "additionalProperties": False,
+                "required": [
+                    "id",
+                    "origin",
+                    "build_id",
+                    "benchmark",
+                    "metric",
+                    "machines",
+                    "software_profile",
+                    "mean",
+                    "mean_kind",
+                    "sample_count",
+                ],
+                "if": {"required": ["sut_class"]},
+                "then": {
+                    "properties": {
+                        "machines": {"items": {"required": ["sut_id"]}},
+                    },
+                },
+            },
         },
 
         "properties": {
@@ -1155,6 +1834,11 @@ class Version(PreviousVersion):
                 "type": "array",
                 "items": {"$ref": "#/$defs/incident"},
             },
+            "performance_summaries": {
+                "description": "List of performance summaries",
+                "type": "array",
+                "items": {"$ref": "#/$defs/performance_summary"},
+            },
         },
         "additionalProperties": False,
         "required": [
@@ -1166,8 +1850,15 @@ class Version(PreviousVersion):
     graph = {
         "": ["checkouts", "issues"],
         "checkouts": ["builds"],
-        "builds": ["tests", "incidents"],
+        "builds": ["tests", "incidents", "performance_summaries"],
         "tests": ["incidents"],
         "issues": ["incidents"],
         "incidents": [],
+        "performance_summaries": [],
     }
+
+    # A map of object names and dictionaries of their ID fields and types
+    id_fields = dict(
+        **PreviousVersion.id_fields,
+        performance_summaries=dict(id=str),
+    )

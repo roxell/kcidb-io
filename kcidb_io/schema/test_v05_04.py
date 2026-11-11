@@ -1,0 +1,182 @@
+"""v05_04 module tests"""
+
+from copy import deepcopy
+from kcidb_io.schema.v05_04 import Version
+
+# We like our "id" pylint: disable=redefined-builtin
+
+
+SUMMARY = dict(
+    id="arm:summary-1",
+    origin="arm",
+    build_id="arm:build-1",
+    benchmark=dict(
+        suite="schbench",
+        version="6300b8f",
+        name="schbench",
+        parameters=[
+            dict(name="threads", value="16",
+                 description="Number of worker threads."),
+        ],
+    ),
+    metric=dict(id="wakeup-latency-p99", unit="us",
+                improvement_direction="lower"),
+    machines=[
+        dict(
+            id="node-1",
+            role="dut",
+            type="physical",
+            cloud=dict(is_cloud=False),
+            hardware_profile=dict(
+                architecture="aarch64",
+                cpu=dict(types=[dict(model="0x41:0xd0c", count=80)],
+                         threads=80),
+                memory=dict(total_gib=256),
+            ),
+        ),
+    ],
+    software_profile=dict(settings=dict(cmdline_hash="0a1b2c")),
+    mean=101.5,
+    mean_kind="arithmetic",
+    sample_count=10,
+)
+
+
+def data(**lists):
+    """Return a v5.4 dataset with the given object lists"""
+    return dict(**Version.new(), **lists)
+
+
+def test_empty_upgrade():
+    """Test upgrading an empty dataset"""
+    assert Version.upgrade(Version.previous.new()) == Version.new()
+
+
+def test_previous_data_is_valid():
+    """Check data without performance records validates as before"""
+    old_data = dict(
+        version=dict(major=Version.major, minor=Version.minor),
+        checkouts=[dict(id="arm:checkout-1", origin="arm")],
+        builds=[dict(id="arm:build-1", origin="arm",
+                     checkout_id="arm:checkout-1")],
+    )
+    assert Version.is_valid(old_data)
+
+
+def test_summary_is_valid():
+    """Check a minimal summary validates"""
+    assert Version.is_valid(data(performance_summaries=[SUMMARY]))
+
+
+def test_summary_requires_cmdline_hash():
+    """Check a summary without a command-line fingerprint is invalid"""
+    summary = deepcopy(SUMMARY)
+    summary["software_profile"]["settings"] = dict(cmdline="quiet")
+    assert not Version.is_valid(data(performance_summaries=[summary]))
+
+
+def test_settings_take_sysctl_and_boot_script():
+    """Check the settings can hold sysctl entries and a boot script"""
+    summary = deepcopy(SUMMARY)
+    settings = summary["software_profile"]["settings"]
+    settings["sysctl"] = ["kernel.sched_autogroup_enabled=0"]
+    settings["boot_script"] = "echo 0 > /proc/sys/kernel/numa_balancing"
+    assert Version.is_valid(data(performance_summaries=[summary]))
+    settings["sysctl"] = [""]
+    assert not Version.is_valid(data(performance_summaries=[summary]))
+
+
+def test_summary_requires_mean_kind_and_count():
+    """Check a summary without mean_kind or sample_count is invalid"""
+    for field in ("mean", "mean_kind", "sample_count"):
+        summary = deepcopy(SUMMARY)
+        del summary[field]
+        assert not Version.is_valid(data(performance_summaries=[summary]))
+
+
+def test_benchmark_requires_parameters():
+    """Check a benchmark without a parameter list is invalid"""
+    summary = deepcopy(SUMMARY)
+    del summary["benchmark"]["parameters"]
+    assert not Version.is_valid(data(performance_summaries=[summary]))
+    summary["benchmark"]["parameters"] = []
+    assert Version.is_valid(data(performance_summaries=[summary]))
+
+
+def test_parameter_requires_description():
+    """Check a parameter without a description is invalid"""
+    summary = deepcopy(SUMMARY)
+    del summary["benchmark"]["parameters"][0]["description"]
+    assert not Version.is_valid(data(performance_summaries=[summary]))
+
+
+def test_dut_requires_cloud_and_hardware():
+    """Check a DUT without cloud or hardware is invalid"""
+    for field in ("type", "cloud", "hardware_profile"):
+        summary = deepcopy(SUMMARY)
+        del summary["machines"][0][field]
+        assert not Version.is_valid(data(performance_summaries=[summary]))
+
+
+def test_hardware_takes_numa_count():
+    """Check a machine can hold its NUMA node count"""
+    summary = deepcopy(SUMMARY)
+    summary["machines"][0]["hardware_profile"]["numa_count"] = 1
+    assert Version.is_valid(data(performance_summaries=[summary]))
+    summary["machines"][0]["hardware_profile"]["numa_count"] = 0
+    assert not Version.is_valid(data(performance_summaries=[summary]))
+
+
+def test_support_machine_needs_only_id_and_role():
+    """Check a support machine needs only its ID and role"""
+    summary = deepcopy(SUMMARY)
+    summary["machines"].append(dict(id="node-2", role="support"))
+    assert Version.is_valid(data(performance_summaries=[summary]))
+
+
+def test_virtual_machine_requires_virtualization():
+    """Check a virtual machine without its technology is invalid"""
+    summary = deepcopy(SUMMARY)
+    summary["machines"][0]["type"] = "virtual"
+    assert not Version.is_valid(data(performance_summaries=[summary]))
+    summary["machines"][0]["virtualization"] = dict(technology="kvm")
+    assert Version.is_valid(data(performance_summaries=[summary]))
+
+
+def test_pooled_summary_names_member_suts():
+    """Check a summary pooled over a SUT class can name its member SUTs"""
+    summary = deepcopy(SUMMARY)
+    summary["sut_class"] = "aws-m7g.metal"
+    summary["machines"][0]["sut_id"] = "aws-m7g.metal-01"
+    summary["repeats"] = [
+        dict(id="r0", status="completed", sut_id="aws-m7g.metal-01"),
+    ]
+    assert Version.is_valid(data(performance_summaries=[summary]))
+
+
+def test_pooled_summary_requires_machine_sut():
+    """Check a pooled summary with a machine without its SUT is invalid"""
+    summary = deepcopy(SUMMARY)
+    summary["sut_class"] = "aws-m7g.metal"
+    assert not Version.is_valid(data(performance_summaries=[summary]))
+    summary["machines"][0]["sut_id"] = "aws-m7g.metal-01"
+    assert Version.is_valid(data(performance_summaries=[summary]))
+
+
+def test_failed_repeat_requires_error():
+    """Check a failed repeat without an error is invalid"""
+    summary = deepcopy(SUMMARY)
+    summary["repeats"] = [dict(id="r0", status="failed")]
+    assert not Version.is_valid(data(performance_summaries=[summary]))
+    summary["repeats"][0]["error"] = "benchmark exited with 1"
+    assert Version.is_valid(data(performance_summaries=[summary]))
+
+
+def test_dedup_merges_summaries():
+    """Check summaries sent twice under one ID are merged"""
+    deduped = Version.dedup(data(performance_summaries=[SUMMARY, SUMMARY]))
+    assert deduped["performance_summaries"] == [SUMMARY]
+
+    other = dict(SUMMARY, id="arm:summary-2")
+    deduped = Version.dedup(data(performance_summaries=[SUMMARY, other]))
+    assert deduped["performance_summaries"] == [SUMMARY, other]
