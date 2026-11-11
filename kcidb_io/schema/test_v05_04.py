@@ -42,6 +42,17 @@ SUMMARY = dict(
     sample_count=10,
 )
 
+COMPARISON = dict(
+    id="arm:comparison-1",
+    origin="arm",
+    baseline_id="arm:summary-0",
+    target_id="arm:summary-1",
+    classification=dict(outcome="no_change"),
+    method="confidence interval overlap",
+    confidence_level=0.95,
+    noise_threshold=0.01,
+)
+
 
 def data(**lists):
     """Return a v5.4 dataset with the given object lists"""
@@ -195,3 +206,47 @@ def test_dedup_merges_summaries():
     other = dict(SUMMARY, id="arm:summary-2")
     deduped = Version.dedup(data(performance_summaries=[SUMMARY, other]))
     assert deduped["performance_summaries"] == [SUMMARY, other]
+
+
+def test_comparison_is_valid():
+    """Check a minimal comparison validates"""
+    assert Version.is_valid(data(performance_comparisons=[COMPARISON]))
+
+
+def test_comparison_requires_outcome():
+    """Check a comparison without an outcome is invalid"""
+    comparison = deepcopy(COMPARISON)
+    comparison["classification"] = dict(priority="high")
+    assert not Version.is_valid(data(performance_comparisons=[comparison]))
+
+
+def test_classification_takes_priority():
+    """Check a classification can hold a priority, and not a score"""
+    comparison = deepcopy(COMPARISON)
+    comparison["classification"].update(priority="high")
+    assert Version.is_valid(data(performance_comparisons=[comparison]))
+    for field in ("priority_score", "severity"):
+        comparison["classification"] = {"outcome": "regression", field: 1}
+        assert not Version.is_valid(
+            data(performance_comparisons=[comparison]))
+
+
+def test_comparison_requires_analysis_settings():
+    """Check a comparison without its method or settings is invalid"""
+    for field in ("method", "confidence_level", "noise_threshold"):
+        comparison = deepcopy(COMPARISON)
+        del comparison[field]
+        assert not Version.is_valid(
+            data(performance_comparisons=[comparison]))
+
+
+def test_dedup_merges_comparisons():
+    """Check comparisons sent twice under one ID are merged"""
+    deduped = Version.dedup(data(performance_comparisons=[COMPARISON,
+                                                          COMPARISON]))
+    assert deduped["performance_comparisons"] == [COMPARISON]
+
+    other = dict(COMPARISON, id="arm:comparison-2")
+    deduped = Version.dedup(data(performance_comparisons=[COMPARISON,
+                                                          other]))
+    assert deduped["performance_comparisons"] == [COMPARISON, other]
