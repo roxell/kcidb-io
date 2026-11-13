@@ -10,6 +10,7 @@ SUMMARY = dict(
     id="arm:summary-1",
     origin="arm",
     build_id="arm:build-1",
+    sut_id="altra-01",
     benchmark=dict(
         suite="schbench",
         version="6300b8f",
@@ -143,9 +144,22 @@ def test_virtual_machine_requires_virtualization():
     assert Version.is_valid(data(performance_summaries=[summary]))
 
 
+def test_summary_requires_sut_or_sut_class():
+    """Check a summary needs exactly one of sut_id and sut_class"""
+    summary = deepcopy(SUMMARY)
+    del summary["sut_id"]
+    assert not Version.is_valid(data(performance_summaries=[summary]))
+    summary["sut_class"] = "aws-m7g.metal"
+    summary["machines"][0]["sut_id"] = "aws-m7g.metal-01"
+    assert Version.is_valid(data(performance_summaries=[summary]))
+    summary["sut_id"] = "aws-m7g.metal-01"
+    assert not Version.is_valid(data(performance_summaries=[summary]))
+
+
 def test_pooled_summary_names_member_suts():
     """Check a summary pooled over a SUT class can name its member SUTs"""
     summary = deepcopy(SUMMARY)
+    del summary["sut_id"]
     summary["sut_class"] = "aws-m7g.metal"
     summary["machines"][0]["sut_id"] = "aws-m7g.metal-01"
     summary["repeats"] = [
@@ -157,6 +171,7 @@ def test_pooled_summary_names_member_suts():
 def test_pooled_summary_requires_machine_sut():
     """Check a pooled summary with a machine without its SUT is invalid"""
     summary = deepcopy(SUMMARY)
+    del summary["sut_id"]
     summary["sut_class"] = "aws-m7g.metal"
     assert not Version.is_valid(data(performance_summaries=[summary]))
     summary["machines"][0]["sut_id"] = "aws-m7g.metal-01"

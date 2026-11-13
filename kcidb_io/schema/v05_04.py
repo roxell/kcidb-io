@@ -1765,6 +1765,10 @@ class Version(PreviousVersion):
                     "mean_kind",
                     "sample_count",
                 ],
+                "oneOf": [
+                    {"required": ["sut_id"]},
+                    {"required": ["sut_class"]},
+                ],
                 "if": {"required": ["sut_class"]},
                 "then": {
                     "properties": {
