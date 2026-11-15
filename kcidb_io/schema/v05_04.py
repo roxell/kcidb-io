@@ -1305,6 +1305,13 @@ class Version(PreviousVersion):
                                 "description": "Number of NUMA nodes.",
                                 "minimum": 1,
                             },
+                            "product_name": {
+                                "type": "string",
+                                "description":
+                                    "The machine's product name, such as "
+                                    "the DMI product name.",
+                                "minLength": 1,
+                            },
                             "firmware_version": {
                                 "type": "string",
                                 "description":

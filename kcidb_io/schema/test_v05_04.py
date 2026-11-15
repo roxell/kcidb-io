@@ -139,6 +139,15 @@ def test_hardware_takes_numa_count():
     assert not Version.is_valid(data(performance_summaries=[summary]))
 
 
+def test_hardware_takes_product_name():
+    """Check a machine can hold its product name"""
+    summary = deepcopy(SUMMARY)
+    summary["machines"][0]["hardware_profile"]["product_name"] = "R281-P92"
+    assert Version.is_valid(data(performance_summaries=[summary]))
+    summary["machines"][0]["hardware_profile"]["product_name"] = ""
+    assert not Version.is_valid(data(performance_summaries=[summary]))
+
+
 def test_hardware_takes_firmware_version():
     """Check a machine can hold its firmware version"""
     summary = deepcopy(SUMMARY)
