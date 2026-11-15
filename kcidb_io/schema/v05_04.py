@@ -1305,6 +1305,14 @@ class Version(PreviousVersion):
                                 "description": "Number of NUMA nodes.",
                                 "minimum": 1,
                             },
+                            "firmware_version": {
+                                "type": "string",
+                                "description":
+                                    "Version of the firmware the machine "
+                                    "booted with, such as the DMI BIOS "
+                                    "version.",
+                                "minLength": 1,
+                            },
                         },
                         "additionalProperties": False,
                         "required": ["architecture", "cpu", "memory"],

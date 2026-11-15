@@ -139,6 +139,15 @@ def test_hardware_takes_numa_count():
     assert not Version.is_valid(data(performance_summaries=[summary]))
 
 
+def test_hardware_takes_firmware_version():
+    """Check a machine can hold its firmware version"""
+    summary = deepcopy(SUMMARY)
+    summary["machines"][0]["hardware_profile"]["firmware_version"] = "1.4"
+    assert Version.is_valid(data(performance_summaries=[summary]))
+    summary["machines"][0]["hardware_profile"]["firmware_version"] = ""
+    assert not Version.is_valid(data(performance_summaries=[summary]))
+
+
 def test_support_machine_needs_only_id_and_role():
     """Check a support machine needs only its ID and role"""
     summary = deepcopy(SUMMARY)
