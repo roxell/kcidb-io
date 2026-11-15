@@ -98,6 +98,17 @@ def test_settings_take_sysctl_and_boot_script():
     assert not Version.is_valid(data(performance_summaries=[summary]))
 
 
+def test_settings_take_cpufreq_governor_and_boost():
+    """Check the settings can hold the CPU governor and boost state"""
+    summary = deepcopy(SUMMARY)
+    settings = summary["software_profile"]["settings"]
+    settings["cpufreq_governor"] = "performance"
+    settings["cpu_boost"] = False
+    assert Version.is_valid(data(performance_summaries=[summary]))
+    settings["cpu_boost"] = "off"
+    assert not Version.is_valid(data(performance_summaries=[summary]))
+
+
 def test_summary_requires_mean_kind_and_count():
     """Check a summary without mean_kind or sample_count is invalid"""
     for field in ("mean", "mean_kind", "sample_count"):

@@ -1621,6 +1621,20 @@ class Version(PreviousVersion):
                                             "after boot.",
                                         "minLength": 1,
                                     },
+                                    "cpufreq_governor": {
+                                        "type": "string",
+                                        "description":
+                                            "CPU frequency governor in use "
+                                            "while the benchmark ran.",
+                                        "minLength": 1,
+                                    },
+                                    "cpu_boost": {
+                                        "type": "boolean",
+                                        "description":
+                                            "Whether CPU frequency boost "
+                                            "was on while the benchmark "
+                                            "ran.",
+                                    },
                                 },
                                 "additionalProperties": False,
                                 "required": ["cmdline_hash"],
