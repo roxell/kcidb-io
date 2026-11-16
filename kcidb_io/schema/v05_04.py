@@ -1375,6 +1375,13 @@ class Version(PreviousVersion):
                         "type": "string",
                         "minLength": 1,
                     },
+                    "plan_id": {
+                        "type": "string",
+                        "description":
+                            "The submitter's ID of the plan execution the "
+                            "repeat ran in.",
+                        "minLength": 1,
+                    },
                     "repeat_index": {
                         "type": "integer",
                         "description":
