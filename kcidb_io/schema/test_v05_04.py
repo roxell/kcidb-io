@@ -184,6 +184,30 @@ def test_virtual_machine_requires_virtualization():
     assert Version.is_valid(data(performance_summaries=[summary]))
 
 
+def test_support_machine_takes_its_own_kernel():
+    """Check a host machine can name its own build and software"""
+    summary = deepcopy(SUMMARY)
+    summary["machines"][0]["type"] = "virtual"
+    summary["machines"][0]["virtualization"] = dict(
+        technology="kvm", host_machine_id="host-1")
+    summary["machines"].append(dict(
+        id="host-1",
+        role="support",
+        build_id="arm:build-host",
+        software_profile=dict(settings=dict(cmdline_hash="3c4d5e")),
+    ))
+    assert Version.is_valid(data(performance_summaries=[summary]))
+    summary["machines"][1]["software_profile"] = dict(settings=dict())
+    assert not Version.is_valid(data(performance_summaries=[summary]))
+
+
+def test_dut_does_not_take_a_build():
+    """Check a DUT can not name another build than the summary"""
+    summary = deepcopy(SUMMARY)
+    summary["machines"][0]["build_id"] = "arm:build-2"
+    assert not Version.is_valid(data(performance_summaries=[summary]))
+
+
 def test_summary_requires_sut_or_sut_class():
     """Check a summary needs exactly one of sut_id and sut_class"""
     summary = deepcopy(SUMMARY)

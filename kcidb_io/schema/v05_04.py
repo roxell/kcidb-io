@@ -1327,6 +1327,17 @@ class Version(PreviousVersion):
                         "additionalProperties": False,
                         "required": ["technology"],
                     },
+                    "build_id": {
+                        "type": "string",
+                        "description":
+                            "ID of the build of the kernel the machine "
+                            "runs, for a support machine with another "
+                            "kernel, such as the host of a virtual machine.",
+                        "pattern": f"^{PreviousVersion.origin_id_pattern}$",
+                    },
+                    "software_profile": {
+                        "$ref": "#/$defs/performance_software_profile"
+                    },
                     "cloud": {
                         "type": "object",
                         "properties": {
@@ -1427,6 +1438,7 @@ class Version(PreviousVersion):
                         },
                         "then": {
                             "required": ["type", "cloud", "hardware_profile"],
+                            "not": {"required": ["build_id"]},
                         },
                     },
                     {
