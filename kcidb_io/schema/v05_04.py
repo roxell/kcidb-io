@@ -1192,6 +1192,99 @@ class Version(PreviousVersion):
                 "required": ["id", "unit", "improvement_direction"],
             },
 
+            # Software on machines, other than the kernel build
+            "performance_software_profile": {
+                "type": "object",
+                "description":
+                    "Software on machines, other than the kernel "
+                    "build.",
+                "properties": {
+                    "settings": {
+                        "type": "object",
+                        "properties": {
+                            "cmdline": {
+                                "type": "string",
+                                "description":
+                                    "Kernel command line.",
+                                "minLength": 1,
+                            },
+                            "cmdline_hash": {
+                                "type": "string",
+                                "description":
+                                    "The submitter's fingerprint "
+                                    "of the kernel command line.",
+                                "minLength": 1,
+                            },
+                            "sysctl": {
+                                "type": "array",
+                                "description":
+                                    "sysctl settings, one "
+                                    "\"name=value\" for each.",
+                                "items": {
+                                    "type": "string",
+                                    "minLength": 1,
+                                },
+                            },
+                            "boot_script": {
+                                "type": "string",
+                                "description":
+                                    "Script run on the machines "
+                                    "after boot.",
+                                "minLength": 1,
+                            },
+                            "cpufreq_governor": {
+                                "type": "string",
+                                "description":
+                                    "CPU frequency governor in use "
+                                    "while the benchmark ran.",
+                                "minLength": 1,
+                            },
+                            "cpu_boost": {
+                                "type": "boolean",
+                                "description":
+                                    "Whether CPU frequency boost "
+                                    "was on while the benchmark "
+                                    "ran.",
+                            },
+                        },
+                        "additionalProperties": False,
+                        "required": ["cmdline_hash"],
+                    },
+                    "software": {
+                        "type": "array",
+                        "description":
+                            "Software components, such as the "
+                            "operating system and libc.",
+                        "items": {
+                            "type": "object",
+                            "properties": {
+                                "name": {
+                                    "type": "string",
+                                    "minLength": 1,
+                                },
+                                "version": {
+                                    "type": "string",
+                                    "minLength": 1,
+                                },
+                                "kind": {
+                                    "type": "string",
+                                    "enum": [
+                                        "os",
+                                        "compiler",
+                                        "library",
+                                        "application",
+                                    ],
+                                },
+                            },
+                            "additionalProperties": False,
+                            "required": ["name"],
+                        },
+                    },
+                },
+                "additionalProperties": False,
+                "required": ["settings"],
+            },
+
             # A machine a benchmark ran on
             "performance_machine": {
                 "type": "object",
@@ -1590,95 +1683,7 @@ class Version(PreviousVersion):
                         "minItems": 1,
                     },
                     "software_profile": {
-                        "type": "object",
-                        "description":
-                            "Software on the machines, other than the "
-                            "kernel build.",
-                        "properties": {
-                            "settings": {
-                                "type": "object",
-                                "properties": {
-                                    "cmdline": {
-                                        "type": "string",
-                                        "description":
-                                            "Kernel command line.",
-                                        "minLength": 1,
-                                    },
-                                    "cmdline_hash": {
-                                        "type": "string",
-                                        "description":
-                                            "The submitter's fingerprint "
-                                            "of the kernel command line.",
-                                        "minLength": 1,
-                                    },
-                                    "sysctl": {
-                                        "type": "array",
-                                        "description":
-                                            "sysctl settings, one "
-                                            "\"name=value\" for each.",
-                                        "items": {
-                                            "type": "string",
-                                            "minLength": 1,
-                                        },
-                                    },
-                                    "boot_script": {
-                                        "type": "string",
-                                        "description":
-                                            "Script run on the machines "
-                                            "after boot.",
-                                        "minLength": 1,
-                                    },
-                                    "cpufreq_governor": {
-                                        "type": "string",
-                                        "description":
-                                            "CPU frequency governor in use "
-                                            "while the benchmark ran.",
-                                        "minLength": 1,
-                                    },
-                                    "cpu_boost": {
-                                        "type": "boolean",
-                                        "description":
-                                            "Whether CPU frequency boost "
-                                            "was on while the benchmark "
-                                            "ran.",
-                                    },
-                                },
-                                "additionalProperties": False,
-                                "required": ["cmdline_hash"],
-                            },
-                            "software": {
-                                "type": "array",
-                                "description":
-                                    "Software components, such as the "
-                                    "operating system and libc.",
-                                "items": {
-                                    "type": "object",
-                                    "properties": {
-                                        "name": {
-                                            "type": "string",
-                                            "minLength": 1,
-                                        },
-                                        "version": {
-                                            "type": "string",
-                                            "minLength": 1,
-                                        },
-                                        "kind": {
-                                            "type": "string",
-                                            "enum": [
-                                                "os",
-                                                "compiler",
-                                                "library",
-                                                "application",
-                                            ],
-                                        },
-                                    },
-                                    "additionalProperties": False,
-                                    "required": ["name"],
-                                },
-                            },
-                        },
-                        "additionalProperties": False,
-                        "required": ["settings"],
+                        "$ref": "#/$defs/performance_software_profile"
                     },
                     "mean": {
                         "type": "number",
