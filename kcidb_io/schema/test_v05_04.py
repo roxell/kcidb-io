@@ -40,6 +40,7 @@ SUMMARY = dict(
     mean=101.5,
     mean_kind="arithmetic",
     sample_count=10,
+    plan_ids=["p0"],
 )
 
 COMPARISON = dict(
@@ -248,6 +249,19 @@ def test_repeat_takes_plan_id():
     summary["repeats"] = [dict(id="r0", status="completed", plan_id="p0")]
     assert Version.is_valid(data(performance_summaries=[summary]))
     summary["repeats"][0]["plan_id"] = ""
+    assert not Version.is_valid(data(performance_summaries=[summary]))
+
+
+def test_summary_requires_plan_ids():
+    """Check a summary names the plan executions behind it"""
+    summary = deepcopy(SUMMARY)
+    summary["plan_ids"] = ["p0", "p1"]
+    assert Version.is_valid(data(performance_summaries=[summary]))
+    summary["plan_ids"] = ["p0", "p0"]
+    assert not Version.is_valid(data(performance_summaries=[summary]))
+    summary["plan_ids"] = []
+    assert not Version.is_valid(data(performance_summaries=[summary]))
+    del summary["plan_ids"]
     assert not Version.is_valid(data(performance_summaries=[summary]))
 
 

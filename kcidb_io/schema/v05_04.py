@@ -1781,6 +1781,15 @@ class Version(PreviousVersion):
                             "The repeats the statistics are computed from.",
                         "items": {"$ref": "#/$defs/performance_repeat"},
                     },
+                    "plan_ids": {
+                        "type": "array",
+                        "description":
+                            "The submitter's IDs of the plan executions "
+                            "the statistics are computed from.",
+                        "items": {"type": "string", "minLength": 1},
+                        "minItems": 1,
+                        "uniqueItems": True,
+                    },
                     "log_url": {
                         "type": "string",
                         "format": "uri",
@@ -1817,6 +1826,7 @@ class Version(PreviousVersion):
                     "mean",
                     "mean_kind",
                     "sample_count",
+                    "plan_ids",
                 ],
                 "oneOf": [
                     {"required": ["sut_id"]},
