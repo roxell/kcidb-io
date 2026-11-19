@@ -1105,8 +1105,10 @@ class Version(PreviousVersion):
                     },
                     "value": {
                         "description":
-                            "The value the benchmark ran with. Text and "
-                            "numeric values are strings.",
+                            "The value the submitter gave the benchmark. "
+                            "An empty string means the default of the "
+                            "benchmark. Text and numeric values are "
+                            "strings.",
                         "type": ["string", "boolean"],
                     },
                     "type": {
