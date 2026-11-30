@@ -149,6 +149,16 @@ def test_dut_cloud_is_optional():
     assert Version.is_valid(data(performance_summaries=[summary]))
 
 
+def test_machine_takes_roles():
+    """Check a machine can list the benchmark roles it played"""
+    summary = deepcopy(SUMMARY)
+    summary["machines"][0]["roles"] = ["client", "server"]
+    assert Version.is_valid(data(performance_summaries=[summary]))
+    for roles in ([], ["client", "client"], [""]):
+        summary["machines"][0]["roles"] = roles
+        assert not Version.is_valid(data(performance_summaries=[summary]))
+
+
 def test_hardware_takes_numa_count():
     """Check a machine can hold its NUMA node count"""
     summary = deepcopy(SUMMARY)

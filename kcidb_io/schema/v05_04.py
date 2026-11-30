@@ -1303,6 +1303,15 @@ class Version(PreviousVersion):
                             "under test, else support.",
                         "enum": ["dut", "support"],
                     },
+                    "roles": {
+                        "type": "array",
+                        "description":
+                            "The benchmark roles the machine played, such "
+                            "as client or server.",
+                        "items": {"type": "string", "minLength": 1},
+                        "minItems": 1,
+                        "uniqueItems": True,
+                    },
                     "type": {
                         "type": "string",
                         "enum": ["physical", "virtual"],
