@@ -227,9 +227,6 @@ def test_pooled_summary_names_member_suts():
     del summary["sut_id"]
     summary["sut_class"] = "aws-m7g.metal"
     summary["machines"][0]["sut_id"] = "aws-m7g.metal-01"
-    summary["repeats"] = [
-        dict(id="r0", status="completed", sut_id="aws-m7g.metal-01"),
-    ]
     assert Version.is_valid(data(performance_summaries=[summary]))
 
 
@@ -241,15 +238,6 @@ def test_pooled_summary_requires_machine_sut():
     assert not Version.is_valid(data(performance_summaries=[summary]))
     summary["machines"][0]["sut_id"] = "aws-m7g.metal-01"
     assert Version.is_valid(data(performance_summaries=[summary]))
-
-
-def test_repeat_takes_plan_id():
-    """Check a repeat can name the plan execution it ran in"""
-    summary = deepcopy(SUMMARY)
-    summary["repeats"] = [dict(id="r0", status="completed", plan_id="p0")]
-    assert Version.is_valid(data(performance_summaries=[summary]))
-    summary["repeats"][0]["plan_id"] = ""
-    assert not Version.is_valid(data(performance_summaries=[summary]))
 
 
 def test_summary_takes_image():
@@ -273,15 +261,6 @@ def test_summary_requires_plan_ids():
     assert not Version.is_valid(data(performance_summaries=[summary]))
     del summary["plan_ids"]
     assert not Version.is_valid(data(performance_summaries=[summary]))
-
-
-def test_failed_repeat_requires_error():
-    """Check a failed repeat without an error is invalid"""
-    summary = deepcopy(SUMMARY)
-    summary["repeats"] = [dict(id="r0", status="failed")]
-    assert not Version.is_valid(data(performance_summaries=[summary]))
-    summary["repeats"][0]["error"] = "benchmark exited with 1"
-    assert Version.is_valid(data(performance_summaries=[summary]))
 
 
 def test_dedup_merges_summaries():

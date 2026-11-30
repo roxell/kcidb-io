@@ -1453,95 +1453,11 @@ class Version(PreviousVersion):
                 ],
             },
 
-            # One repeat behind a performance summary
-            "performance_repeat": {
-                "type": "object",
-                "properties": {
-                    "id": {
-                        "type": "string",
-                        "description": "The submitter's repeat ID.",
-                        "minLength": 1,
-                    },
-                    "sut_id": {
-                        "type": "string",
-                        "description":
-                            "The submitter's ID of the system under test "
-                            "the repeat ran on.",
-                        "minLength": 1,
-                    },
-                    "status": {
-                        "type": "string",
-                        "enum": ["completed", "failed"],
-                    },
-                    "error": {
-                        "type": "string",
-                        "description": "Why the repeat failed.",
-                        "minLength": 1,
-                    },
-                    "session_id": {
-                        "type": "string",
-                        "minLength": 1,
-                    },
-                    "plan_id": {
-                        "type": "string",
-                        "description":
-                            "The submitter's ID of the plan execution the "
-                            "repeat ran in.",
-                        "minLength": 1,
-                    },
-                    "repeat_index": {
-                        "type": "integer",
-                        "description":
-                            "Repeat ordinal within one benchmark and "
-                            "parameter set, from 0.",
-                        "minimum": 0,
-                    },
-                    "role": {
-                        "type": "string",
-                        "description":
-                            "Benchmark role, such as client or server.",
-                        "minLength": 1,
-                    },
-                    "launcher": {
-                        "type": "object",
-                        "properties": {
-                            "name": {"type": "string", "minLength": 1},
-                            "version": {"type": "string", "minLength": 1},
-                        },
-                        "additionalProperties": False,
-                        "required": ["name", "version"],
-                    },
-                    "image": {
-                        "type": "string",
-                        "description":
-                            "Container image the benchmark ran in, with "
-                            "registry, name and tag.",
-                        "minLength": 1,
-                    },
-                    "image_digest": {
-                        "type": "string",
-                        "description": "Digest of that container image.",
-                        "pattern": "^sha256:[0-9a-f]{64}$",
-                    },
-                    "start_time": {
-                        "type": "string",
-                        "format": "date-time",
-                    },
-                },
-                "additionalProperties": False,
-                "required": ["id", "status"],
-                "if": {
-                    "properties": {"status": {"const": "failed"}},
-                    "required": ["status"],
-                },
-                "then": {"required": ["error"]},
-            },
-
             "performance_summary": {
                 "title": "performance_summary",
                 "description":
                     "Summary statistics of one metric of one benchmark, "
-                    "computed by the submitter over the repeats it ran "
+                    "computed by the submitter over the results it got "
                     "on a build.",
                 "type": "object",
                 "properties": {
@@ -1776,12 +1692,6 @@ class Version(PreviousVersion):
                             "Number of benchmark launches behind the "
                             "values.",
                         "minimum": 0,
-                    },
-                    "repeats": {
-                        "type": "array",
-                        "description":
-                            "The repeats the statistics are computed from.",
-                        "items": {"$ref": "#/$defs/performance_repeat"},
                     },
                     "plan_ids": {
                         "type": "array",
