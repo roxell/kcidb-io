@@ -257,6 +257,15 @@ def test_pooled_summary_requires_machine_sut():
     assert Version.is_valid(data(performance_summaries=[summary]))
 
 
+def test_summary_takes_kernel_config():
+    """Check a summary can carry the kernel configuration text"""
+    summary = deepcopy(SUMMARY)
+    summary["kernel_config"] = "CONFIG_ARM64=y\n"
+    assert Version.is_valid(data(performance_summaries=[summary]))
+    summary["kernel_config"] = ""
+    assert not Version.is_valid(data(performance_summaries=[summary]))
+
+
 def test_summary_takes_image():
     """Check a summary can name its container image and digest"""
     summary = deepcopy(SUMMARY)

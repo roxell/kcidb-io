@@ -1699,6 +1699,14 @@ class Version(PreviousVersion):
                         "minItems": 1,
                         "uniqueItems": True,
                     },
+                    "kernel_config": {
+                        "type": "string",
+                        "description":
+                            "Final configuration text of the kernel build "
+                            "under test. KernelCI stores it and sets the "
+                            "build's config_url.",
+                        "minLength": 1,
+                    },
                     "image": {
                         "type": "string",
                         "description":
