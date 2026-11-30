@@ -1182,13 +1182,6 @@ class Version(PreviousVersion):
                         "type": "string",
                         "minLength": 1,
                     },
-                    "sample_unit": {
-                        "type": "string",
-                        "description":
-                            "What one measurement value counts, such as "
-                            "requests or iterations.",
-                        "minLength": 1,
-                    },
                 },
                 "additionalProperties": False,
                 "required": ["id", "unit", "improvement_direction"],
