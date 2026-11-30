@@ -1666,11 +1666,6 @@ class Version(PreviousVersion):
                     "median": {"type": "number"},
                     "first_quartile": {"type": "number"},
                     "third_quartile": {"type": "number"},
-                    "cov": {
-                        "type": "number",
-                        "description":
-                            "Coefficient of variation, as a ratio.",
-                    },
                     "outliers": {
                         "type": "object",
                         "properties": {
