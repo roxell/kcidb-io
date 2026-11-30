@@ -1792,6 +1792,18 @@ class Version(PreviousVersion):
                         "minItems": 1,
                         "uniqueItems": True,
                     },
+                    "image": {
+                        "type": "string",
+                        "description":
+                            "Container image the benchmark ran in, with "
+                            "registry, name and tag.",
+                        "minLength": 1,
+                    },
+                    "image_digest": {
+                        "type": "string",
+                        "description": "Digest of that container image.",
+                        "pattern": "^sha256:[0-9a-f]{64}$",
+                    },
                     "log_url": {
                         "type": "string",
                         "format": "uri",

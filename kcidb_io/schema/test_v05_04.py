@@ -252,6 +252,16 @@ def test_repeat_takes_plan_id():
     assert not Version.is_valid(data(performance_summaries=[summary]))
 
 
+def test_summary_takes_image():
+    """Check a summary can name its container image and digest"""
+    summary = deepcopy(SUMMARY)
+    summary["image"] = "registry.example.com/schbench:v1.0"
+    summary["image_digest"] = "sha256:" + "0" * 64
+    assert Version.is_valid(data(performance_summaries=[summary]))
+    summary["image_digest"] = "0" * 64
+    assert not Version.is_valid(data(performance_summaries=[summary]))
+
+
 def test_summary_requires_plan_ids():
     """Check a summary names the plan executions behind it"""
     summary = deepcopy(SUMMARY)
