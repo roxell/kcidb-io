@@ -1432,7 +1432,7 @@ class Version(PreviousVersion):
                             "properties": {"role": {"const": "dut"}},
                         },
                         "then": {
-                            "required": ["type", "cloud", "hardware_profile"],
+                            "required": ["type", "hardware_profile"],
                             "not": {"required": ["build_id"]},
                         },
                     },

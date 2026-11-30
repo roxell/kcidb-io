@@ -134,12 +134,19 @@ def test_parameter_requires_description():
     assert not Version.is_valid(data(performance_summaries=[summary]))
 
 
-def test_dut_requires_cloud_and_hardware():
-    """Check a DUT without cloud or hardware is invalid"""
-    for field in ("type", "cloud", "hardware_profile"):
+def test_dut_requires_type_and_hardware():
+    """Check a DUT without its type or hardware is invalid"""
+    for field in ("type", "hardware_profile"):
         summary = deepcopy(SUMMARY)
         del summary["machines"][0][field]
         assert not Version.is_valid(data(performance_summaries=[summary]))
+
+
+def test_dut_cloud_is_optional():
+    """Check a DUT is valid without saying if it is in a cloud"""
+    summary = deepcopy(SUMMARY)
+    del summary["machines"][0]["cloud"]
+    assert Version.is_valid(data(performance_summaries=[summary]))
 
 
 def test_hardware_takes_numa_count():
