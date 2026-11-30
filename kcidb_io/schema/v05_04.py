@@ -1511,9 +1511,9 @@ class Version(PreviousVersion):
                             "version": {
                                 "type": "string",
                                 "description":
-                                    "Version of the benchmark code, e.g. "
-                                    "the upstream commit the container "
-                                    "pins.",
+                                    "Version of the benchmark, such as "
+                                    "the version of the container image "
+                                    "it ran in.",
                                 "minLength": 1,
                             },
                             "name": {
