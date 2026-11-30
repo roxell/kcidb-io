@@ -1904,18 +1904,19 @@ class Version(PreviousVersion):
                                     "uncertain",
                                 ],
                             },
-                            "priority": {
+                            "reliability": {
                                 "type": "string",
                                 "description":
-                                    "The submitter's priority label.",
-                                "minLength": 1,
+                                    "How far the submitter trusts the "
+                                    "benchmark, on its own scale.",
+                                "enum": ["high", "medium", "low"],
                             },
                             "policy_url": {
                                 "type": "string",
                                 "format": "uri",
                                 "description":
                                     "The URL of the outcome rules, "
-                                    "thresholds and priority scale.",
+                                    "thresholds and reliability scale.",
                             },
                         },
                         "additionalProperties": False,

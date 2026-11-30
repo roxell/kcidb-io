@@ -292,16 +292,19 @@ def test_comparison_is_valid():
 def test_comparison_requires_outcome():
     """Check a comparison without an outcome is invalid"""
     comparison = deepcopy(COMPARISON)
-    comparison["classification"] = dict(priority="high")
+    comparison["classification"] = dict(reliability="high")
     assert not Version.is_valid(data(performance_comparisons=[comparison]))
 
 
-def test_classification_takes_priority():
-    """Check a classification can hold a priority, and not a score"""
+def test_classification_takes_reliability():
+    """Check a classification can hold a reliability, and not a score"""
     comparison = deepcopy(COMPARISON)
-    comparison["classification"].update(priority="high")
-    assert Version.is_valid(data(performance_comparisons=[comparison]))
-    for field in ("priority_score", "severity"):
+    for reliability in ("high", "medium", "low"):
+        comparison["classification"].update(reliability=reliability)
+        assert Version.is_valid(data(performance_comparisons=[comparison]))
+    comparison["classification"].update(reliability="unknown")
+    assert not Version.is_valid(data(performance_comparisons=[comparison]))
+    for field in ("priority", "priority_score", "severity"):
         comparison["classification"] = {"outcome": "regression", field: 1}
         assert not Version.is_valid(
             data(performance_comparisons=[comparison]))
